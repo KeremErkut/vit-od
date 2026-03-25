@@ -14,7 +14,7 @@ config = {
     # --- Transformer Encoder Architecture ---
     "embed_dim": 768,     # Dimensionality of the latent vector (Hidden size)
     "num_blocks": 6,      # Number of Transformer layers (Model depth)
-    "num_heads": 8,       # Number of Attention heads (Parallel processing)
+    "num_heads": 4,       # Number of Attention heads (Parallel processing)
     "mlp_ratio": 4,       # Ratio of MLP hidden dim to embed_dim (4 * 768)
     "dropout": 0.1,       # Dropout rate to prevent overfitting during training
 
