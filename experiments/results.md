@@ -81,3 +81,21 @@ The real cost of smaller patches is memory and compute — not necessarily
 accuracy, which would require real training to evaluate.
 
 ---
+
+## Experiment 3 — Dropout: 0.1 vs 0.0 (Planned)
+
+**Branch:** experiment/dropout-0.1-vs-0.0
+**Question:** Does removing dropout change training stability or loss behavior?
+**Change:** dropout 0.1 → 0.0
+**Status:** Pending
+
+---
+
+## Experiment 4 — Learning Rate: 1e-4 vs 1e-3 (Planned)
+
+**Branch:** experiment/lr-1e4-vs-1e3
+**Question:** Does 10x higher learning rate cause instability?
+**Change:** lr 1e-4 → 1e-3
+**Status:** Pending
+
+---
