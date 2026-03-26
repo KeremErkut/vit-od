@@ -52,3 +52,32 @@ instead of 96. The real impact (reduced relational diversity) would only be
 visible on real data with complex scenes.
 
 ---
+
+## Experiment 2 — Patch Size: 16 vs 8
+
+**Branch:** experiment/patch-16-vs-8  
+**Question:** Does a smaller patch size affect token count, memory, and loss?  
+**Change:** patch_size 16 → 8, batch_size 32 → 4 (forced by memory constraint)
+
+**Results:**
+- Epoch 1 avg loss: 3.2663
+- Epoch 2 avg loss: 3.2552
+- Epoch 3 avg loss: 3.2540
+
+**Comparison with baseline:**
+- Epoch 1: -0.0012
+- Epoch 2: +0.0004
+- Epoch 3: -0.0003
+
+**Key observation — CUDA out of memory:**
+Reducing patch size from 16 to 8 increases token count from 196 to 784 (4x).
+Attention matrix grows quadratically:
+- patch 16: 196²  =  38,416 elements
+- patch  8: 784²  = 614,656 elements (16x larger)
+
+batch_size 32 exceeded 8GB VRAM. Required reduction to batch_size 4.
+Loss values are comparable to baseline but this is expected on dummy data.
+The real cost of smaller patches is memory and compute — not necessarily
+accuracy, which would require real training to evaluate.
+
+---

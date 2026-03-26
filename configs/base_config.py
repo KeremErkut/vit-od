@@ -9,7 +9,7 @@ config = {
 
     # --- Patch Partitioning Parameters ---
     # ViT divides the image into fixed-size square patches
-    "patch_size": 16,     # Resulting in (224/16)^2 = 196 patches per image
+    "patch_size": 8,     # Resulting in (224/16)^2 = 196 patches per image
 
     # --- Transformer Encoder Architecture ---
     "embed_dim": 768,     # Dimensionality of the latent vector (Hidden size)
@@ -23,7 +23,7 @@ config = {
     "num_classes": 20,    # Number of target categories to detect
     
     # --- Training Hyperparameters ---
-    "batch_size": 32,     # Images processed per iteration (Safe for 8GB VRAM)
+    "batch_size": 4,  # Reduced from 32 — patch_size 8 requires 16x more memory
     "lr": 1e-4,           # Initial learning rate for Adam/AdamW optimizer
     "weight_decay": 0.01  # Regularization to keep weights small and reduce overfitting.
 }
