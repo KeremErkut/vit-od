@@ -11,13 +11,14 @@ from src.vit import ViT
 def build_dummy_batch(batch_size, device):
     """
     Generates a synthetic batch for pipeline validation.
-    Replaces a real DataLoader during early-stage testing.
+    Token count is derived from config to support variable patch sizes.
     """
+    num_patches = (config["image_size"] // config["patch_size"]) ** 2
+    # Dynamically computed — supports any patch size
+
     images = torch.randn(batch_size, 3, 224, 224).to(device)
-    # Random normalized bounding boxes in [0, 1]
-    target_bboxes = torch.rand(batch_size, 196, 4).to(device)
-    # Random class indices — 0..19 objects, 20 = background
-    target_classes = torch.randint(0, 21, (batch_size, 196)).to(device)
+    target_bboxes = torch.rand(batch_size, num_patches, 4).to(device)
+    target_classes = torch.randint(0, 21, (batch_size, num_patches)).to(device)
     return images, target_bboxes, target_classes
 
 
@@ -26,6 +27,10 @@ def train(num_epochs=3, num_steps_per_epoch=10):
     # --- Device ---
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training on: {device}")
+
+    # --- Token count — derived from config, supports any patch size ---
+    num_patches = (config["image_size"] // config["patch_size"]) ** 2
+    print(f"Token count: {num_patches} patches per image")
 
     # --- Model ---
     model = ViT().to(device)
@@ -36,7 +41,7 @@ def train(num_epochs=3, num_steps_per_epoch=10):
     cls_criterion = nn.CrossEntropyLoss()
     bbox_criterion = nn.SmoothL1Loss()
     bbox_loss_weight = 5.0
-    # Equalize Lambda-bbox loss with cls loss
+    # Lambda — bbox loss'u cls loss ile dengele
 
     # --- Optimizer ---
     optimizer = torch.optim.AdamW(
@@ -57,11 +62,9 @@ def train(num_epochs=3, num_steps_per_epoch=10):
 
             # Forward pass
             bboxes, logits, _ = model(images)
-            # bboxes:  [B, 196, 4]
-            # logits:  [B, 196, 21]
 
             # Classification loss
-            # CrossEntropyLoss expects [B*196, 21] and [B*196]
+            # CrossEntropyLoss expects [B*num_patches, 21] and [B*num_patches]
             cls_loss = cls_criterion(
                 logits.reshape(-1, config["num_classes"] + 1),
                 target_classes.reshape(-1)
@@ -89,7 +92,7 @@ def train(num_epochs=3, num_steps_per_epoch=10):
         avg_loss = epoch_loss / num_steps_per_epoch
         print(f"\n→ Epoch {epoch+1} avg loss: {avg_loss:.4f}\n")
 
-    print("Training loop verified.")
+    print("✅ Training loop verified.")
 
 
 if __name__ == "__main__":
